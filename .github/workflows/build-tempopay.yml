@@ -15,22 +15,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Android project
         run: unzip -q TempoPay-Android-source.zip
+      - name: Inspect source files
+        run: |
+          find TempoPay-Android/app/src/main -type f -maxdepth 12 -print
+          for f in $(find TempoPay-Android/app/src/main/java -type f -name '*.java'); do
+            echo "===== SOURCE: $f ====="
+            cat "$f"
+          done
       - name: Normalize launcher resource folder
         run: |
           RES_DIR="TempoPay-Android/app/src/main/res"
           if [ -d "$RES_DIR/mipmap-andypi-v26" ]; then
             mv "$RES_DIR/mipmap-andypi-v26" "$RES_DIR/mipmap-anydpi-v26"
           fi
-      - name: Upload extracted source for inspection
-        uses: actions/upload-artifact@v4
-        with:
-          name: TempoPay-source-inspection
-          path: |
-            TempoPay-Android/app/src/main/**
-            TempoPay-Android/app/build.gradle
-            TempoPay-Android/build.gradle
-            TempoPay-Android/settings.gradle
-            TempoPay-Android/gradle.properties
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
