@@ -3,15 +3,18 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'TempoPay-Android-source.zip'
+      - '.build-parts/**'
       - '.github/workflows/build-tempopay.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project
-        run: unzip -q TempoPay-Android-source.zip
+      - name: Reconstruct source archive
+        run: |
+          cat .build-parts/part*.b64 > /tmp/tempopay-source.b64
+          base64 --decode /tmp/tempopay-source.b64 > TempoPay-Android-source.zip
+          unzip -q TempoPay-Android-source.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
