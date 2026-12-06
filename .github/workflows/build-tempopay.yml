@@ -4,9 +4,8 @@ on:
   push:
     paths:
       - 'TempoPay-Android-source.zip'
+      - '.build-parts/patch_tempo_repo.py.gz.b64'
       - '.github/workflows/build-tempopay.yml'
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,22 +16,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Android project
         run: unzip -q TempoPay-Android-source.zip
-      - name: Export source inspection for review
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply TempoPay improvements
         run: |
-          {
-            find TempoPay-Android/app/src/main -type f -maxdepth 12 -print
-            for f in $(find TempoPay-Android/app/src/main/java -type f -name '*.java'); do
-              echo "===== SOURCE: $f ====="
-              cat "$f"
-            done
-          } > source-inspection.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source-inspection.txt
-          git commit -m "Export Android source for feature revision" || true
-          git push
+          mkdir -p /tmp/tempo-patch
+          base64 -d .build-parts/patch_tempo_repo.py.gz.b64 | gzip -dc > /tmp/tempo-patch/patch_tempo.py
+          python /tmp/tempo-patch/patch_tempo.py
       - name: Normalize launcher resource folder
         run: |
           RES_DIR="TempoPay-Android/app/src/main/res"
@@ -54,8 +42,15 @@ jobs:
       - name: Build debug APK
         working-directory: TempoPay-Android
         run: gradle --no-daemon :app:assembleDebug
+      - name: Package updated source
+        run: zip -qr TempoPay-Android-v0.2-source.zip TempoPay-Android
       - uses: actions/upload-artifact@v4
         with:
-          name: TempoPay-debug-apk
+          name: TempoPay-v0.2-source
+          path: TempoPay-Android-v0.2-source.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TempoPay-v0.2-debug-apk
           path: TempoPay-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
