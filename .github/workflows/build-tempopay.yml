@@ -20,6 +20,7 @@ jobs:
         run: |
           mkdir -p /tmp/tempo-patch
           base64 -d .build-parts/patch_tempo_repo.py.gz.b64 | gzip -dc > /tmp/tempo-patch/patch_tempo.py
+          sed -i "s#/tmp/tempoinspect/app/src/main/java/id/tempopay/local/MainActivity.java#TempoPay-Android/app/src/main/java/id/tempopay/local/MainActivity.java#" /tmp/tempo-patch/patch_tempo.py
           python /tmp/tempo-patch/patch_tempo.py
       - name: Normalize launcher resource folder
         run: |
