@@ -5,6 +5,8 @@ on:
     paths:
       - 'TempoPay-Android-source.zip'
       - '.github/workflows/build-tempopay.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
