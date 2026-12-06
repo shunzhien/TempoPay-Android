@@ -15,6 +15,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Android project
         run: unzip -q TempoPay-Android-source.zip
+      - name: Normalize launcher resource folder
+        run: |
+          RES_DIR="TempoPay-Android/app/src/main/res"
+          if [ -d "$RES_DIR/mipmap-andypi-v26" ]; then
+            mv "$RES_DIR/mipmap-andypi-v26" "$RES_DIR/mipmap-anydpi-v26"
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
